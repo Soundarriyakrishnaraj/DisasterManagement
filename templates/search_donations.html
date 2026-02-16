@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Donations</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        }
+        
+        .search-container {
+            max-width: 1000px;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .search-box {
+            background: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+            border-radius: 10px 10px 0 0;
+            padding: 2rem;
+            color: white;
+        }
+        
+        .search-input-group {
+            background: white;
+            border-radius: 50px;
+            padding: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-input-group input {
+            border: none;
+            padding: 0.5rem 1rem;
+        }
+        
+        .search-input-group input:focus {
+            outline: none;
+            box-shadow: none;
+        }
+        
+        .search-btn {
+            background: #2e7d32;
+            border: none;
+            border-radius: 50px;
+            padding: 0.5rem 2rem;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            background: #1b5e20;
+            transform: scale(1.05);
+        }
+        
+        .filter-section {
+            background: #f5f5f5;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .donation-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        .donation-card:hover {
+            box-shadow: 0 6px 12px rgba(46, 125, 50, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .donation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        
+        .food-type-badge {
+            background: #DC3545;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-available {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .status-urgent {
+            background: #ffccbc;
+            color: #d84315;
+        }
+        
+        .donation-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .detail-icon {
+            color: #FF0000;;
+            font-size: 1.2rem;
+        }
+        
+        .request-btn {
+            background: #DC3545;
+            border: none;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .request-btn:hover {
+            background: #388e3c;
+            transform: scale(1.05);
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        main {
+            flex: 1;
+        }
+        
+        .back-link {
+            color: #FF0000;;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .back-link:hover {
+            color: #388e3c;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="bg-danger text-white py-3 text-center">
+        <h1>Disaster management</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="search-container shadow mx-auto">
+            <!-- Search Box -->
+            <div class="search-box">
+                <a href="/recipient/menu" class="back-link text-white">
+                    ← Back to Menu
+                </a>
+                <h2 class="mb-3">Search & Request Donations</h2>
+                <p class="mb-4">Find the perfect donation by searching for food type, location, or donor name</p>
+                
+                <form method="POST" action="/recipient/search-donations">
+                    <div class="search-input-group d-flex">
+                        <input type="text" 
+                               class="form-control flex-grow-1" 
+                               name="search_query" 
+                               placeholder="Search by food type, location, donor name..." 
+                               value="{{ search_query or '' }}">
+                        <button type="submit" class="search-btn">
+                            🔍 Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Advanced Filters -->
+            <div class="p-4">
+                <div class="filter-section">
+                    <h5 class="mb-3">Advanced Filters</h5>
+                    <form method="POST" action="/recipient/search-donations">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Food Type</label>
+                                <select class="form-select" name="food_type">
+                                    <option value="">All Types</option>
+                                    <option value="Cooked Food" {% if filters.food_type == 'Cooked Food' %}selected{% endif %}>Cooked Food</option>
+                                    <option value="Raw Food" {% if filters.food_type == 'Raw Food' %}selected{% endif %}>Raw Food</option>
+                                    <option value="Packaged Food" {% if filters.food_type == 'Packaged Food' %}selected{% endif %}>Packaged Food</option>
+                                    <option value="Fruits" {% if filters.food_type == 'Fruits' %}selected{% endif %}>Fruits</option>
+                                    <option value="Vegetables" {% if filters.food_type == 'Vegetables' %}selected{% endif %}>Vegetables</option>
+                                    <option value="Dairy" {% if filters.food_type == 'Dairy' %}selected{% endif %}>Dairy</option>
+                                    <option value="Bakery" {% if filters.food_type == 'Bakery' %}selected{% endif %}>Bakery</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-control" name="location" placeholder="Enter location" value="{{ filters.location or '' }}">
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label">Minimum Quantity</label>
+                                <input type="number" class="form-control" name="min_quantity" placeholder="Min quantity" value="{{ filters.min_quantity or '' }}">
+                            </div>
+                            
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-danger me-2">Apply Filters</button>
+                                <a href="/recipient/search-donations" class="btn btn-outline-secondary">Clear Filters</a>
+                            </div>
+                        </div>
+                        <input type="hidden" name="search_query" value="{{ search_query or '' }}">
+                    </form>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="mb-4">
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <!-- Search Results -->
+                <div class="results-section">
+                    {% if donations %}
+                    <h4 class="mb-3">Found {{ donations|length }} donation(s)</h4>
+                    
+                    {% for donation in donations %}
+                    <div class="donation-card">
+                        <div class="donation-header">
+                            <div>
+                                <h5 class="mb-2">{{ donation.food_type }}</h5>
+                                <span class="food-type-badge">{{ donation.category or 'Food' }}</span>
+                            </div>
+                            <div>
+                                {% if donation.expiry_date %}
+                                    {% set days_left = (donation.expiry_date - now).days %}
+                                    {% if days_left <= 1 %}
+                                    <span class="status-badge status-urgent">⚠️ Urgent</span>
+                                    {% else %}
+                                    <span class="status-badge status-available">✓ Available</span>
+                                    {% endif %}
+                                {% else %}
+                                <span class="status-badge status-available">✓ Available</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="donation-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📦</span>
+                                <span><strong>Quantity:</strong> {{ donation.quantity }} {{ donation.unit or 'units' }}</span>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <span class="detail-icon">📍</span>
+                                <span><strong>Location:</strong> {{ donation.pickup_location or 'Not specified' }}</span>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <span class="detail-icon">👤</span>
+                                <span><strong>Donor:</strong> {{ donation.donor_name or 'Anonymous' }}</span>
+                            </div>
+                            
+                            {% if donation.expiry_date %}
+                            <div class="detail-item">
+                                <span class="detail-icon">⏰</span>
+                                <span><strong>Expires:</strong> {{ donation.expiry_date.strftime('%Y-%m-%d') }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if donation.description %}
+                        <p class="mt-2 mb-3 text-muted"><strong>Description:</strong> {{ donation.description }}</p>
+                        {% endif %}
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">ID: {{ donation.donation_id }}</small>
+                            <form method="POST" action="/recipient/request-donation-by-id" style="display: inline;">
+                                <input type="hidden" name="donation_id" value="{{ donation.donation_id }}">
+                                <button type="submit" class="request-btn">Request This Donation</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    {% elif search_query or filters %}
+                    <div class="no-results">
+                        <div class="no-results-icon">🔍</div>
+                        <h4>No donations found</h4>
+                        <p>Try adjusting your search criteria or filters</p>
+                    </div>
+                    
+                    {% else %}
+                    <div class="no-results">
+                        <div class="no-results-icon">🍽️</div>
+                        <h4>Start your search</h4>
+                        <p>Enter keywords or use filters to find available donations</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-danger text-white text-center py-3">
+        <p class="mb-0">&copy; 2024 Disaster management. All rights reserved.</p>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

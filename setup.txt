@@ -1,0 +1,6 @@
+cd E:\SEM3\DT\Fooddonation_flask\Fooddonation_flask
+
+
+conda activate myenv
+
+python app.py
